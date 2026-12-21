@@ -1,0 +1,31 @@
+services:
+  db:
+    image: pgvector/pgvector:1.0.0-pg18
+    environment:
+      POSTGRES_USER: proveit
+      POSTGRES_DB: proveit
+      POSTGRES_PASSWORD: ${POSTGRES_PASSWORD:?Copy .env.example to .env first}
+    ports:
+      - "127.0.0.1:5432:5432" # only this computer can connect
+    volumes:
+      - db-data:/var/lib/postgresql
+    healthcheck:
+      # -h 127.0.0.1: during its first start, PostgreSQL does not listen on this address yet.
+      test: ["CMD", "pg_isready", "-h", "127.0.0.1", "-U", "proveit"]
+      interval: 2s
+      timeout: 3s
+      retries: 15
+
+  app:
+    build: .
+    environment:
+      # Inside Docker, the database's host name is the service name "db".
+      DATABASE_URL: postgresql://proveit:${POSTGRES_PASSWORD}@db:5432/proveit
+    ports:
+      - "127.0.0.1:8000:8000"
+    depends_on:
+      db:
+        condition: service_healthy
+
+volumes:
+  db-data:

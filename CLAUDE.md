@@ -4,9 +4,11 @@ Compares a CV with a job ad, asks questions about claimed and missing skills, an
 
 ## Commands
 - Install: `uv sync`
-- Tests: `uv run pytest`
+- Database for tests: `docker compose up -d db` (needs `.env`, see `.env.example`)
+- Tests: `uv run --env-file .env pytest`
 - Style: `uv run ruff check . && uv run ruff format --check .`
-- Start: `uv run uvicorn proveit.main:app --reload`
+- Start everything: `docker compose up --build`
+- Start only the app, with reload: `uv run --env-file .env uvicorn proveit.main:app --reload`
 
 ## How work is done
 Work goes in small chunks, one at a time, in order.
