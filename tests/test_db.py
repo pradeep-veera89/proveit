@@ -1,3 +1,6 @@
+import psycopg
+import pytest
+
 from proveit import db
 
 
@@ -47,8 +50,8 @@ def test_vector_search_finds_the_nearest_tutorial(connection):
     for title, embedding in [("Docker images", docker), ("Python lists", python)]:
         connection.execute(
             "INSERT INTO tutorials (skill, title, link, text, embedding) "
-            "VALUES ('any', %s, 'https://example.com', 'text', %s)",
-            [title, embedding],
+            "VALUES ('any', %s, %s, 'text', %s)",
+            [title, f"https://example.com/{title}", embedding],
         )
 
     almost_docker = str([0.9, 0.1] + [0.0] * 382)
@@ -57,3 +60,19 @@ def test_vector_search_finds_the_nearest_tutorial(connection):
     ).fetchone()
 
     assert row[0] == "Docker images"
+
+
+def test_a_skill_cannot_have_the_same_link_twice(connection):
+    def add_tutorial(skill, link):
+        connection.execute(
+            "INSERT INTO tutorials (skill, title, link, text, embedding) "
+            "VALUES (%s, 'title', %s, 'text', %s)",
+            [skill, link, str([1.0] * 384)],
+        )
+
+    add_tutorial("Docker", "https://example.com/a")
+    add_tutorial("Docker", "https://example.com/b")  # same skill, other link
+    add_tutorial("Python", "https://example.com/a")  # same link, other skill
+
+    with pytest.raises(psycopg.errors.UniqueViolation):
+        add_tutorial("Docker", "https://example.com/a")

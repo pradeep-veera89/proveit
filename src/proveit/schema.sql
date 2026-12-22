@@ -33,7 +33,8 @@ CREATE TABLE IF NOT EXISTS tutorials (
     link      text NOT NULL,
     text      text NOT NULL,
     embedding vector(384) NOT NULL, -- the size that bge-small-en-v1.5 returns
-    reviewed  boolean NOT NULL DEFAULT false
+    reviewed  boolean NOT NULL DEFAULT false,
+    UNIQUE (skill, link)
 );
 
 -- One row per call to Claude. Never store CV text here.
