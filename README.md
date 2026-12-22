@@ -4,11 +4,26 @@ ProveIt compares a CV with a job ad, asks questions about the skills, and teache
 
 ## Run it
 
-You need [uv](https://docs.astral.sh/uv/). It installs the right Python version for you.
+You need [Docker](https://docs.docker.com/get-started/get-docker/) with Docker Compose.
+
+```bash
+cp .env.example .env        # then choose a database password in .env (it appears twice)
+docker compose up --build   # start, then open http://127.0.0.1:8000/docs
+```
+
+`http://127.0.0.1:8000/health` answers "ok" when the app can reach the database.
+
+`docker compose down` stops everything and keeps the data. `docker compose down -v` also **deletes the data**. You need that after a change in `schema.sql`, because the app creates missing tables but never changes existing ones.
+
+## Work on it
+
+You also need [uv](https://docs.astral.sh/uv/). It installs the right Python version for you.
 
 ```bash
 uv sync                                  # install
-uv run pytest                            # tests
+docker compose up -d db                  # the tests need the database
+uv run --env-file .env pytest            # tests
 uv run ruff check . && uv run ruff format --check .   # code style
-uv run uvicorn proveit.main:app --reload # start, then open http://127.0.0.1:8000/docs
+docker compose stop app                  # free port 8000, if the app runs in Docker
+uv run --env-file .env uvicorn proveit.main:app --reload   # start the app without Docker
 ```
