@@ -13,6 +13,8 @@ docker compose up --build   # start, then open http://127.0.0.1:8000/docs
 
 `http://127.0.0.1:8000/health` answers "ok" when the app can reach the database.
 
+For calls to Claude, put your API key into `ANTHROPIC_API_KEY` in `.env`. No endpoint calls Claude yet. All calls go through `src/proveit/llm.py`, which saves tokens, cost and time of each call in the `llm_calls` table, without any prompt or answer. The tests use a fake Claude and need no key.
+
 `docker compose down` stops everything and keeps the data. `docker compose down -v` also **deletes the data**. You need that after a change in `schema.sql`, because the app creates missing tables but never changes existing ones.
 
 ## Work on it

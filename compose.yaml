@@ -21,6 +21,8 @@ services:
     environment:
       # Inside Docker, the database's host name is the service name "db".
       DATABASE_URL: postgresql://proveit:${POSTGRES_PASSWORD}@db:5432/proveit
+      # Empty is fine: the app starts, and only calls to Claude fail.
+      ANTHROPIC_API_KEY: ${ANTHROPIC_API_KEY:-}
     ports:
       - "127.0.0.1:8000:8000"
     depends_on:
