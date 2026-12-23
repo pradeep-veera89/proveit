@@ -4,6 +4,9 @@ from pydantic import BaseModel
 
 from proveit import llm
 
+MAX_SKILLS = 5
+MIN_PER_GROUP = 2  # of claimed skills, and of missing skills
+
 
 class Skill(BaseModel):
     """
@@ -104,3 +107,29 @@ def quote_check(quote: str, cv_text: str) -> bool:
 def plain_text(text: str) -> str:
     """One space between words, and no difference between capital and small letters."""
     return " ".join(text.split()).casefold()
+
+
+def pick_skills(match: Match) -> list[Skill]:
+    """
+    Picks the skills for the quiz.
+
+    "Claimed" means shown or partly shown in the CV. If there are enough, at least
+    MIN_PER_GROUP claimed and MIN_PER_GROUP missing skills are picked, even when
+    that leaves out a must-have.
+
+    Args:
+        match (Match): The checked match. It is not changed.
+
+    Returns:
+        list[Skill]: Up to MAX_SKILLS skills, must-haves first.
+    """
+    # False sorts before True, and the sort keeps Claude's order within each group.
+    ordered = sorted(match.skills, key=lambda skill: skill.importance != "must_have")
+    claimed = [skill for skill in ordered if skill.status != "missing"]
+    missing = [skill for skill in ordered if skill.status == "missing"]
+
+    picked = claimed[:MIN_PER_GROUP] + missing[:MIN_PER_GROUP]
+    others = [skill for skill in ordered if skill not in picked]
+    picked += others[: MAX_SKILLS - len(picked)]
+
+    return sorted(picked, key=ordered.index)

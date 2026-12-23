@@ -90,3 +90,68 @@ def test_match_skills_returns_checked_skills(claude, status, quote, new_status, 
     checked = match.match_skills(CV, "ad text").skills[0]
 
     assert (checked.status, checked.quote) == (new_status, new_quote)
+
+
+def skills(prefix, count, status, importance="must_have"):
+    return [
+        match.Skill(name=f"{prefix}{n}", importance=importance, status=status, quote="")
+        for n in range(1, count + 1)
+    ]
+
+
+def picked_names(all_skills):
+    return [skill.name for skill in match.pick_skills(match.Match(skills=all_skills))]
+
+
+@pytest.mark.parametrize("status", ["shown", "partly", "missing"])
+def test_pick_skills_takes_five_must_haves_first_from_one_group(status):
+    optional = skills("nice", 2, status, "nice_to_have")
+
+    names = picked_names(optional + skills("must", 6, status))
+
+    assert names == ["must1", "must2", "must3", "must4", "must5"]
+
+
+def test_pick_skills_keeps_two_missing_even_when_they_are_optional():
+    claimed = skills("shown", 3, "shown") + skills("partly", 2, "partly")
+    missing = skills("missing", 3, "missing", "nice_to_have")
+
+    names = picked_names(claimed + missing)
+
+    assert names == ["shown1", "shown2", "shown3", "missing1", "missing2"]
+
+
+def test_pick_skills_keeps_two_claimed_even_when_they_are_optional():
+    missing = skills("missing", 5, "missing")
+    claimed = skills("partly", 3, "partly", "nice_to_have")
+
+    names = picked_names(claimed + missing)
+
+    assert names == ["missing1", "missing2", "missing3", "partly1", "partly2"]
+
+
+def test_pick_skills_takes_the_only_missing_skill():
+    gap = skills("gap", 1, "missing", "nice_to_have")
+
+    names = picked_names(skills("shown", 6, "shown") + gap)
+
+    assert names == ["shown1", "shown2", "shown3", "shown4", "gap1"]
+
+
+def test_pick_skills_takes_all_of_a_short_list_and_does_not_change_it():
+    optional = skills("nice", 1, "shown", "nice_to_have")
+    given = match.Match(skills=optional + skills("must", 1, "missing"))
+    before = given.model_copy(deep=True)
+
+    assert [skill.name for skill in match.pick_skills(given)] == ["must1", "nice1"]
+    assert given == before
+
+
+def test_pick_skills_with_no_skills():
+    assert picked_names([]) == []
+
+
+def test_pick_skills_never_takes_more_than_five_when_a_skill_is_listed_twice():
+    repeated = skills("twice", 1, "shown")
+
+    assert len(picked_names(skills("shown", 4, "shown") + repeated + repeated)) == 5
