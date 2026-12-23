@@ -24,7 +24,7 @@ docker compose up -d --build
 uv run --env-file .env python -c 'from pathlib import Path; from proveit.match import match_skills; print(match_skills(Path("examples/cv.txt").read_text(), Path("examples/ad.txt").read_text()).model_dump_json(indent=2))'
 ```
 
-This makes a real, paid call to Claude, well under one cent for the example. The CV and ad in `examples/` are invented. The quotes are not checked against the CV yet.
+This makes a real, paid call to Claude, well under one cent for the example. The CV and ad in `examples/` are invented. Code then checks every quote against the CV: a skill whose quote is not there becomes `missing`.
 
 ## Stop it
 
