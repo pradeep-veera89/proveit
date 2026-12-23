@@ -69,9 +69,38 @@ def match_skills(cv_text: str, ad_text: str, session_id=None) -> Match:
         {ad_text}
         </ad>"""
 
-    return llm.call_llm(
+    match = llm.call_llm(
         step_name="match",
         prompt=prompt,
         output_type=Match,
         session_id=session_id,
     )
+
+    for skill in match.skills:
+        if skill.status == "missing" or not quote_check(skill.quote, cv_text):
+            skill.status = "missing"
+            skill.quote = ""
+
+    return match
+
+
+def quote_check(quote: str, cv_text: str) -> bool:
+    """
+    Checks if the quote is present in the CV text.
+
+    Line breaks, repeated spaces and capital letters are ignored.
+
+    Args:
+        quote (str): The quote to check.
+        cv_text (str): The text of the CV.
+
+    Returns:
+        bool: True if the quote is found in the CV text. An empty quote is never found.
+    """
+    wanted = plain_text(quote)
+    return wanted != "" and wanted in plain_text(cv_text)
+
+
+def plain_text(text: str) -> str:
+    """One space between words, and no difference between capital and small letters."""
+    return " ".join(text.split()).casefold()

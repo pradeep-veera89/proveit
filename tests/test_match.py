@@ -50,3 +50,43 @@ def test_unknown_importance_is_rejected():
 def test_unknown_status_is_rejected():
     with pytest.raises(ValidationError, match="status"):
         match.Skill(name="Docker", importance="must_have", status="maybe", quote="")
+
+
+CV = """- Built REST APIs in Python with FastAPI.
+- Packaged the services with Docker and ran them
+  on two Linux servers."""
+
+
+@pytest.mark.parametrize(
+    ("quote", "found"),
+    [
+        ("in Python with FastAPI", True),
+        ("ran them on two Linux servers", True),  # line break in the CV
+        ("IN PYTHON WITH FASTAPI", True),
+        ("Deployed services with Kubernetes", False),
+        ("Packaged services with Docker", False),  # one word left out
+        ("", False),
+        ("   ", False),
+    ],
+)
+def test_quote_check(quote, found):
+    assert match.quote_check(quote, CV) is found
+
+
+@pytest.mark.parametrize(
+    ("status", "quote", "new_status", "new_quote"),
+    [
+        ("shown", "with FastAPI", "shown", "with FastAPI"),
+        ("partly", "with Docker", "partly", "with Docker"),
+        ("shown", "with Kubernetes", "missing", ""),
+        ("partly", "", "missing", ""),
+        ("missing", "with Docker", "missing", ""),
+    ],
+)
+def test_match_skills_returns_checked_skills(claude, status, quote, new_status, new_quote):
+    skill = match.Skill(name="Docker", importance="must_have", status=status, quote=quote)
+    claude["answer"] = match.Match(skills=[skill])
+
+    checked = match.match_skills(CV, "ad text").skills[0]
+
+    assert (checked.status, checked.quote) == (new_status, new_quote)
