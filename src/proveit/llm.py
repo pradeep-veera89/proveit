@@ -33,6 +33,11 @@ def call_llm[Answer: BaseModel](
     session_id: UUID | None = None,
 ) -> Answer:
     """Ask Claude and return the answer as an `output_type` object."""
+    # Without a key the library fails with a TypeError that says little. Nothing is sent,
+    # so there is no call to save.
+    if not client.api_key:
+        raise LLMError("Claude is not set up, check the API key.")
+
     schema = anthropic.transform_schema(output_type)
 
     for _attempt in range(ATTEMPTS):

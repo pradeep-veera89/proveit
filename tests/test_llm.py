@@ -40,7 +40,9 @@ def claude(monkeypatch, connection):
             raise next_reply
         return next_reply
 
-    monkeypatch.setattr(llm, "client", SimpleNamespace(messages=SimpleNamespace(create=create)))
+    monkeypatch.setattr(
+        llm, "client", SimpleNamespace(api_key="fake", messages=SimpleNamespace(create=create))
+    )
     # Save into the test tables. nullcontext stops `with` from closing the test connection.
     monkeypatch.setattr(llm, "connect", lambda: nullcontext(connection))
     return fake
@@ -122,6 +124,17 @@ def test_failed_request_is_saved_without_cost_and_not_tried_again(
     assert len(claude.requests) == 1
     row = connection.execute("SELECT status, cost_eur FROM llm_calls").fetchone()
     assert row == (status, None)
+
+
+@pytest.mark.parametrize("api_key", [None, ""])
+def test_missing_key_gives_an_error_before_any_call(claude, connection, api_key):
+    llm.client.api_key = api_key
+
+    with pytest.raises(llm.LLMError, match="API key"):
+        ask()
+
+    assert claude.requests == []
+    assert statuses(connection) == []
 
 
 def test_the_real_client_has_a_time_limit_and_no_hidden_retries():
