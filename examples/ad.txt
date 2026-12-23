@@ -1,0 +1,15 @@
+Backend Engineer (invented job ad)
+
+Example Parcel is looking for a developer for its delivery tracking service.
+
+What you bring
+- Several years of Python
+- Experience building APIs with FastAPI or Django
+- Good knowledge of PostgreSQL
+- Kubernetes in daily work
+- Redis for caching
+- Good English and a friendly, team-minded manner
+
+Nice to have
+- TypeScript
+- Terraform

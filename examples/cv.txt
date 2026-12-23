@@ -1,0 +1,19 @@
+Alex Example
+Backend developer (invented person)
+
+Experience
+
+Developer, Sample Shop (invented company), 2022 to today
+- Built REST APIs for orders and payments in Python with FastAPI.
+- Designed the PostgreSQL tables and made slow queries faster with indexes.
+- Packaged the services with Docker and ran them on two Linux servers.
+
+Junior developer, Demo Agency (invented company), 2020 to 2022
+- Fixed bugs in a web shop written in JavaScript.
+- Wrote automated tests with pytest.
+
+Skills
+Python, FastAPI, PostgreSQL, Docker, Git, Redis, TypeScript
+
+Languages
+English, German
