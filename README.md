@@ -1,6 +1,6 @@
 # ProveIt
 
-ProveIt compares a CV with a job ad, asks questions about the skills, and teaches the gaps with tutorials from a checked list. It is at an early stage: it can [check a CV against a job ad](#check-a-cv-against-a-job-ad) and [load tutorials](#load-the-tutorials), but has no tutorial search or quiz yet.
+ProveIt compares a CV with a job ad, asks questions about the skills, and teaches the gaps with tutorials from a checked list. It is at an early stage: it can [check a CV against a job ad](#check-a-cv-against-a-job-ad) and [load](#load-the-tutorials) and [search tutorials](#search-the-tutorials), but has no quiz yet.
 
 ## Run it
 
@@ -38,7 +38,7 @@ Both texts are stored in your local database and sent to Anthropic. Email addres
 
 ## Load the tutorials
 
-`tutorials.toml` lists pages, each with the skill it teaches. One command downloads them, splits each page into sections and saves every section with a vector, which the search will use later. You need [uv](https://docs.astral.sh/uv/) (see [Work on it](#work-on-it)).
+`tutorials.toml` lists pages, each with the skill it teaches. One command downloads them, splits each page into sections and saves every section with a vector, which the [search](#search-the-tutorials) uses. You need [uv](https://docs.astral.sh/uv/) (see [Work on it](#work-on-it)).
 
 ```bash
 docker compose up -d db
@@ -48,6 +48,16 @@ uv run --env-file .env python -m proveit.tutorials
 The first run also downloads the embedding model (`bge-small-en-v1.5`, under 100 MB) to `~/.cache/proveit`. It runs on your computer and needs no API key.
 
 You can run the command again at any time: it replaces the sections of each listed page and deletes those of pages you removed from the list. If a page fails, its old sections stay, the other pages still load and the command ends with an error. The page text stays in your database; only the links are part of this repository.
+
+## Search the tutorials
+
+After loading them, this prints the 3 sections closest in meaning to a text, such as a wrong answer:
+
+```bash
+uv run --env-file .env python -m proveit.search "Changing a file in a running container changes the image"
+```
+
+The number in front is the similarity (cosine): higher is closer. There is no minimum yet, so 3 sections come back even if none fits.
 
 ## Stop it
 
