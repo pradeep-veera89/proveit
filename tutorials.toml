@@ -1,0 +1,41 @@
+# The pages that `python -m proveit.tutorials` loads. Only links belong here, never page text.
+
+[[tutorial]]
+skill = "Docker"
+link = "https://docs.docker.com/get-started/docker-concepts/building-images/understanding-image-layers/"
+
+[[tutorial]]
+skill = "Python"
+link = "https://docs.python.org/3/tutorial/datastructures.html"
+
+[[tutorial]]
+skill = "FastAPI"
+link = "https://fastapi.tiangolo.com/tutorial/path-params/"
+
+[[tutorial]]
+skill = "PostgreSQL"
+link = "https://www.postgresql.org/docs/current/tutorial-join.html"
+
+[[tutorial]]
+skill = "TypeScript"
+link = "https://www.typescriptlang.org/docs/handbook/2/narrowing.html"
+
+[[tutorial]]
+skill = "Vue"
+link = "https://vuejs.org/guide/essentials/reactivity-fundamentals.html"
+
+[[tutorial]]
+skill = "Kubernetes"
+link = "https://kubernetes.io/docs/concepts/workloads/pods/"
+
+[[tutorial]]
+skill = "GitHub Actions"
+link = "https://docs.github.com/en/actions/get-started/understand-github-actions"
+
+[[tutorial]]
+skill = "Git"
+link = "https://git-scm.com/book/en/v2/Git-Branching-Basic-Branching-and-Merging"
+
+[[tutorial]]
+skill = "LangGraph"
+link = "https://docs.langchain.com/oss/python/langgraph/interrupts"
