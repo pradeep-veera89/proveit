@@ -1,6 +1,6 @@
 # ProveIt
 
-ProveIt compares a CV with a job ad, asks questions about the skills, and teaches the gaps with tutorials from a checked list. It is at an early stage: it can [check a CV against a job ad](#check-a-cv-against-a-job-ad) and [load](#load-the-tutorials) and [search tutorials](#search-the-tutorials), but has no quiz yet.
+ProveIt compares a CV with a job ad, asks questions about the skills, and teaches the gaps with tutorials from a checked list. It is at an early stage: it can [check a CV against a job ad](#check-a-cv-against-a-job-ad), [load](#load-the-tutorials) and [search tutorials](#search-the-tutorials), and [explain a mistake](#explain-a-mistake), but has no quiz yet.
 
 ## Run it
 
@@ -58,6 +58,18 @@ uv run --env-file .env python -m proveit.search "Changing a file in a running co
 ```
 
 The number in front is the similarity (cosine): higher is closer. There is no minimum yet, so 3 sections come back even if none fits.
+
+## Explain a mistake
+
+With the tutorials loaded and your API key in `.env`, this explains a mistake from the sections closest to it:
+
+```bash
+uv run --env-file .env python -m proveit.explain "Changing a file in a running container changes the image"
+```
+
+Claude gets the sections with numbers and answers with the numbers it used. The code turns those numbers into links from the database and removes any web address from the explanation, so Claude cannot invent a link. It can still explain something wrongly, so check the linked page.
+
+If the search or Claude finds no fitting section, it says `No tutorial found.` Your text is sent to Anthropic, and each run is a paid call, well under one cent.
 
 ## Stop it
 
