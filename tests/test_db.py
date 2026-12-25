@@ -49,8 +49,8 @@ def test_vector_search_finds_the_nearest_tutorial(connection):
     python = str([0.0, 1.0] + [0.0] * 382)
     for title, embedding in [("Docker images", docker), ("Python lists", python)]:
         connection.execute(
-            "INSERT INTO tutorials (skill, title, link, text, embedding) "
-            "VALUES ('any', %s, %s, 'text', %s)",
+            "INSERT INTO tutorials (skill, title, link, position, text, embedding) "
+            "VALUES ('any', %s, %s, 0, 'text', %s)",
             [title, f"https://example.com/{title}", embedding],
         )
 
@@ -62,17 +62,18 @@ def test_vector_search_finds_the_nearest_tutorial(connection):
     assert row[0] == "Docker images"
 
 
-def test_a_skill_cannot_have_the_same_link_twice(connection):
-    def add_tutorial(skill, link):
+def test_a_skill_cannot_have_the_same_section_twice(connection):
+    def add_tutorial(skill, link, position):
         connection.execute(
-            "INSERT INTO tutorials (skill, title, link, text, embedding) "
-            "VALUES (%s, 'title', %s, 'text', %s)",
-            [skill, link, str([1.0] * 384)],
+            "INSERT INTO tutorials (skill, title, link, position, text, embedding) "
+            "VALUES (%s, 'title', %s, %s, 'text', %s)",
+            [skill, link, position, str([1.0] * 384)],
         )
 
-    add_tutorial("Docker", "https://example.com/a")
-    add_tutorial("Docker", "https://example.com/b")  # same skill, other link
-    add_tutorial("Python", "https://example.com/a")  # same link, other skill
+    add_tutorial("Docker", "https://example.com/a", 0)
+    add_tutorial("Docker", "https://example.com/a", 1)  # same page, next section
+    add_tutorial("Docker", "https://example.com/b", 0)  # same skill, other link
+    add_tutorial("Python", "https://example.com/a", 0)  # same link, other skill
 
     with pytest.raises(psycopg.errors.UniqueViolation):
-        add_tutorial("Docker", "https://example.com/a")
+        add_tutorial("Docker", "https://example.com/a", 0)

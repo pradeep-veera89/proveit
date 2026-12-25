@@ -26,15 +26,17 @@ CREATE TABLE IF NOT EXISTS questions (
     reason     text
 );
 
+-- One section of a tutorial page.
 CREATE TABLE IF NOT EXISTS tutorials (
     id        bigint GENERATED ALWAYS AS IDENTITY PRIMARY KEY,
     skill     text NOT NULL,
     title     text NOT NULL,
     link      text NOT NULL,
+    position  integer NOT NULL, -- the number of the section on its page
     text      text NOT NULL,
     embedding vector(384) NOT NULL, -- the size that bge-small-en-v1.5 returns
     reviewed  boolean NOT NULL DEFAULT false,
-    UNIQUE (skill, link)
+    UNIQUE (skill, link, position)
 );
 
 -- One row per call to Claude. Never store CV text here.
