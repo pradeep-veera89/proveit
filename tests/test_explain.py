@@ -8,8 +8,13 @@ import pytest
 from proveit import explain, llm
 
 
-def section(title: str, link: str) -> dict:
-    return {"title": title, "link": f"https://example.com/{link}", "text": f"About {title}."}
+def section(title: str, link: str, similarity: float = 0.9) -> dict:
+    return {
+        "title": title,
+        "link": f"https://example.com/{link}",
+        "text": f"About {title}.",
+        "similarity": similarity,
+    }
 
 
 SECTIONS = [section("Layers", "docker"), section("Caching", "docker"), section("Pods", "pods")]
@@ -98,6 +103,31 @@ def test_nothing_found_means_no_call_to_claude(fake):
 
     assert explain.explain(None, "mistake") is None
     assert fake.prompts == []
+
+
+def test_close_enough_keeps_the_minimum_and_above_in_order():
+    sections = [section("a", "a", 0.9), section("b", "b", 0.4), section("c", "c", 0.5)]
+
+    assert explain.close_enough(sections, 0.5) == [sections[0], sections[2]]
+    assert explain.close_enough(sections, 0.95) == []
+    assert explain.close_enough([], 0.5) == []
+
+
+def test_only_poor_matches_means_no_call_to_claude(fake):
+    fake.sections = [section("Layers", "docker", explain.MIN_SIMILARITY - 0.01)]
+
+    assert explain.explain(None, "mistake") is None
+    assert fake.prompts == []
+
+
+def test_a_poor_match_is_left_out_and_the_rest_are_numbered_again(fake):
+    fake.sections = [section("Far", "far", 0.1), section("Pods", "pods")]
+    fake.answer = claude_says("Right.", [1])
+
+    result = explain.explain(None, "mistake")
+
+    assert result.links == ["https://example.com/pods"]
+    assert "Far" not in fake.prompts[0]
 
 
 @pytest.mark.parametrize("sources", [[], [7]])
