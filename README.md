@@ -57,7 +57,7 @@ After loading them, this prints the 3 sections closest in meaning to a text, suc
 uv run --env-file .env python -m proveit.search "Changing a file in a running container changes the image"
 ```
 
-The number in front is the similarity (cosine): higher is closer. There is no minimum yet, so 3 sections come back even if none fits.
+The number in front is the similarity (cosine): higher is closer. The search applies no minimum, so 3 sections come back even if none fits. [Explain a mistake](#explain-a-mistake) does apply one.
 
 ## Explain a mistake
 
@@ -67,9 +67,11 @@ With the tutorials loaded and your API key in `.env`, this explains a mistake fr
 uv run --env-file .env python -m proveit.explain "Changing a file in a running container changes the image"
 ```
 
+Only sections with a similarity of at least 0.60 are used; if there are none, Claude is not called. [How the number was chosen](docs/chunks/3.4-results.md), from few examples.
+
 Claude gets the sections with numbers and answers with the numbers it used. The code turns those numbers into links from the database and removes any web address from the explanation, so Claude cannot invent a link. It can still explain something wrongly, so check the linked page.
 
-If the search or Claude finds no fitting section, it says `No tutorial found.` Your text is sent to Anthropic, and each run is a paid call, well under one cent.
+If the search or Claude finds no fitting section, it says `No tutorial found.` Your text is sent to Anthropic, and each run that reaches Claude is a paid call, well under one cent.
 
 ## Stop it
 

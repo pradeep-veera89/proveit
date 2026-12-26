@@ -17,6 +17,9 @@ from proveit.search import search
 # A web address. Punctuation after it, such as the end of a sentence, is not part of it.
 ADDRESS = re.compile(r"(https?://|www\.)\S*[^\s.,;:!?)]", re.IGNORECASE)
 
+# The lowest similarity a section needs. How it was chosen: docs/chunks/3.4-results.md
+MIN_SIMILARITY = 0.60
+
 
 class ClaudeExplanation(BaseModel):
     """What Claude must return."""
@@ -30,6 +33,15 @@ class Explanation(BaseModel):
 
     text: str
     links: list[str]
+
+
+def close_enough(sections: list[dict], minimum: float) -> list[dict]:
+    """Returns the sections with at least this similarity, in the same order."""
+    close_sections = []
+    for section in sections:
+        if section["similarity"] >= minimum:
+            close_sections.append(section)
+    return close_sections
 
 
 def number_sections(sections: list[dict]) -> str:
@@ -80,7 +92,7 @@ def explain(
     Raises:
         llm.LLMError: Claude gave no usable answer.
     """
-    sections = search(connection, mistake)
+    sections = close_enough(search(connection, mistake), MIN_SIMILARITY)
     if not sections:
         return None  # nothing to explain from, so no paid call
 
