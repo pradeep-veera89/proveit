@@ -73,6 +73,16 @@ Claude gets the sections with numbers and answers with the numbers it used. The 
 
 If the search or Claude finds no fitting section, it says `No tutorial found.` Your text is sent to Anthropic, and each run that reaches Claude is a paid call, well under one cent.
 
+## Run the evals
+
+An eval is a test that scores the app, such as how often the search finds the right section. This runs all evals and saves the result in `evals/results/`:
+
+```bash
+uv run python -m proveit.evals
+```
+
+Each file holds the date, the code version, the Claude and embedding models and the counts. There are no evals yet, so the counts are empty (`{}`). Result files are committed. Publish only runs from committed code: a version ending in `-dirty` cannot be reproduced.
+
 ## Stop it
 
 `docker compose down` stops everything and keeps the data. `docker compose down -v` also **deletes the data**. You need that after a change in `schema.sql`, because the app creates missing tables but never changes existing ones.
