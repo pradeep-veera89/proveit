@@ -78,10 +78,14 @@ If the search or Claude finds no fitting section, it says `No tutorial found.` Y
 An eval is a test that scores the app, such as how often the search finds the right section. This runs all evals and saves the result in `evals/results/`:
 
 ```bash
-uv run python -m proveit.evals
+docker compose up -d db
+uv run --env-file .env python -m proveit.tutorials   # if the tutorials are not loaded yet
+uv run --env-file .env python -m proveit.evals
 ```
 
-Each file holds the date, the code version, the Claude and embedding models and the counts. There are no evals yet, so the counts are empty (`{}`). Result files are committed. Publish only runs from committed code: a version ending in `-dirty` cannot be reproduced.
+The first evals compare three ways to find the right section for the 20 invented wrong statements in `mistakes.toml`: search by meaning, search by words and a plain list of the first 3 sections of the skill's page. Each counts how often the right section is among its 3. [Results](docs/chunks/4.2-results.md).
+
+Each file holds the date, the code version, the Claude and embedding models and the counts. Result files are committed. Publish only runs from committed code: a version ending in `-dirty` cannot be reproduced.
 
 ## Stop it
 
