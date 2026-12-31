@@ -16,11 +16,20 @@ def fake_model(monkeypatch):
     monkeypatch.setattr(search, "embed", lambda texts: [vector(1, 0)] * len(texts))
 
 
-def add(connection, title: str, embedding: str, reviewed: bool = True) -> None:
+def add(
+    connection,
+    title: str,
+    embedding: str,
+    reviewed: bool = True,
+    *,
+    skill: str = "Docker",
+    position: int = 0,
+    text: str = "Some text.",
+) -> None:
     connection.execute(
         "INSERT INTO tutorials (skill, link, position, title, text, embedding, reviewed) "
-        "VALUES ('Docker', %s, 0, %s, 'Some text.', %s, %s)",
-        (f"https://example.com/{title}", title, embedding, reviewed),
+        "VALUES (%s, %s, %s, %s, %s, %s, %s)",
+        (skill, f"https://example.com/{title}", position, title, text, embedding, reviewed),
     )
 
 
@@ -87,3 +96,43 @@ def test_the_command_needs_a_text(monkeypatch):
 
     with pytest.raises(SystemExit, match="Give one text"):
         search.main()
+
+
+def test_word_search_puts_the_section_with_more_shared_words_first(connection):
+    add(connection, "one", vector(1, 0), text="A layer.")
+    add(connection, "two", vector(1, 0), text="A cached layer.")
+    add(connection, "none", vector(1, 0), text="Something else.")
+
+    # "layers" and "layer" have the same stem.
+    assert titles(search.keyword_search(connection, "layers are cached")) == ["two", "one"]
+
+
+def test_word_search_also_reads_the_title(connection):
+    add(connection, "Volumes", vector(1, 0))
+
+    assert titles(search.keyword_search(connection, "a volume")) == ["Volumes"]
+
+
+def test_word_search_without_a_shared_word_finds_nothing(connection):
+    add(connection, "one", vector(1, 0))
+
+    assert search.keyword_search(connection, "xylophone zebra") == []
+
+
+def test_word_search_gives_no_more_than_3_sections_that_are_reviewed(connection):
+    add(connection, "unchecked", vector(1, 0), reviewed=False, text="A layer.")
+    for title in ["a", "b", "c", "d"]:
+        add(connection, title, vector(1, 0), text="A layer.")
+
+    assert titles(search.keyword_search(connection, "layer")) == ["a", "b", "c"]
+
+
+def test_the_list_is_the_first_3_reviewed_sections_of_the_skill_in_page_order(connection):
+    add(connection, "fourth", vector(1, 0), position=4)
+    add(connection, "second", vector(1, 0), position=2)
+    add(connection, "unchecked", vector(1, 0), reviewed=False, position=0)
+    add(connection, "other", vector(1, 0), skill="Git", position=0)
+    add(connection, "first", vector(1, 0), position=1)
+    add(connection, "third", vector(1, 0), position=3)
+
+    assert titles(search.list_by_skill(connection, "Docker")) == ["first", "second", "third"]

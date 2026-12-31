@@ -1,0 +1,102 @@
+# Wrong statements for the search evals (python -m proveit.evals), all invented.
+# `right` is the exact title of the section that answers the statement.
+
+[[mistake]]
+text = "A tuple can be changed after it is created, like a list"
+skill = "Python"
+right = "5. Data Structures > 5.3. Tuples and Sequences"
+
+[[mistake]]
+text = "After editing one line, Docker still reuses the cache for every step after the copy"
+skill = "Docker"
+right = "How image layers and the build cache work > Step 5: Prove the edit skips the install"
+
+[[mistake]]
+text = "The order of FastAPI routes does not matter"
+skill = "FastAPI"
+right = "Path Parameters > Order matters"
+
+[[mistake]]
+text = "A Vue ref can be changed in a script without `.value`"
+skill = "Vue"
+right = "Vue.js > `ref()`"
+
+[[mistake]]
+text = "Git keeps the newer change when two branches change one line"
+skill = "Git"
+right = "3.2 Git Branching - Basic Branching and Merging > Basic Merge Conflicts"
+
+[[mistake]]
+text = "Vue always refreshes the page for any change in the User Interface"
+skill = "Vue"
+right = "Vue.js > DOM Update Timing"
+
+[[mistake]]
+text = "Removing from the front of a list is just as fast as removing from the end"
+skill = "Python"
+right = "5. Data Structures > 5.1.2. Using Lists as Queues"
+
+[[mistake]]
+text = "Files that a running container writes become part of its image"
+skill = "Docker"
+right = "How image layers and the build cache work > A container adds one writable layer"
+
+[[mistake]]
+text = "If the URL has letters where a number is declared, the endpoint still runs and receives a string"
+skill = "FastAPI"
+right = "Path Parameters > Data validation"
+
+[[mistake]]
+text = "A commit made by a merge has only one parent"
+skill = "Git"
+right = "3.2 Git Branching - Basic Branching and Merging > Basic Merging"
+
+[[mistake]]
+text = "A left join drops the rows of the first table that have no partner in the second"
+skill = "PostgreSQL"
+right = "2.6. Joins Between Tables"
+
+[[mistake]]
+text = "You cannot join a table with itself"
+skill = "PostgreSQL"
+right = "2.6. Joins Between Tables"
+
+[[mistake]]
+text = "If typeof says a value is an object, it cannot be null"
+skill = "TypeScript"
+right = "Documentation - Narrowing > `typeof` type guards"
+
+[[mistake]]
+text = "The compiler can never warn you that a switch forgot one of the cases"
+skill = "TypeScript"
+right = "Documentation - Narrowing > Exhaustiveness checking"
+
+[[mistake]]
+text = "Each container in a pod gets its own IP address and cannot share files with the others"
+skill = "Kubernetes"
+right = "Pods"
+
+[[mistake]]
+text = "Editing the template of a Deployment changes the running pods in place"
+skill = "Kubernetes"
+right = "Pods"
+
+[[mistake]]
+text = "The second job of a workflow always starts only after the first one has finished"
+skill = "GitHub Actions"
+right = "Understanding GitHub Actions > Jobs"
+
+[[mistake]]
+text = "A single runner can work on several jobs at the same time"
+skill = "GitHub Actions"
+right = "Understanding GitHub Actions > Runners"
+
+[[mistake]]
+text = "When a graph continues after a pause, the code above the pause is not run again"
+skill = "LangGraph"
+right = "Interrupts > Rules of interrupts"
+
+[[mistake]]
+text = "It is safe to put interrupt inside a bare try and except block"
+skill = "LangGraph"
+right = "Interrupts > Do not wrap `interrupt` calls in try/except"
